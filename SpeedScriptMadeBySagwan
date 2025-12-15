@@ -1,0 +1,218 @@
+-- Roblox GUI Script for Speed Changer with Settings
+-- Compatible with Mobile, PC, and Executors like Delta
+
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "SpeedChangerGUI"
+gui.Parent = player:WaitForChild("PlayerGui")
+gui.ResetOnSpawn = false
+
+-- Main Frame
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 300, 0, 200)
+mainFrame.Position = UDim2.new(0.5, -150, 0.5, -100)
+mainFrame.BackgroundColor3 = Color3.new(1, 1, 1) -- Default white
+mainFrame.BackgroundTransparency = 0.5
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Parent = gui
+
+-- Draggable Functionality
+local dragging = false
+local dragInput
+local dragStart
+local startPos
+
+local function updateInput(input)
+    local delta = input.Position - dragStart
+    mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+mainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+mainFrame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if dragging and (input == dragInput) then
+        updateInput(input)
+    end
+end)
+
+-- Close Button
+local closeButton = Instance.new("TextButton")
+closeButton.Name = "CloseButton"
+closeButton.Size = UDim2.new(0, 30, 0, 30)
+closeButton.Position = UDim2.new(1, 0, 0, 0)
+closeButton.AnchorPoint = Vector2.new(1, 0)
+closeButton.BackgroundColor3 = Color3.new(0, 0, 0)
+closeButton.Text = "X"
+closeButton.TextColor3 = Color3.new(1, 1, 1)
+closeButton.TextSize = 20
+closeButton.BorderSizePixel = 0
+closeButton.Parent = mainFrame
+
+local uiStroke = Instance.new("UIStroke")
+uiStroke.Color = Color3.new(1, 1, 1)
+uiStroke.Thickness = 1
+uiStroke.Transparency = 0
+uiStroke.Parent = closeButton
+
+closeButton.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+-- Tab Bar
+local tabBar = Instance.new("Frame")
+tabBar.Name = "TabBar"
+tabBar.Size = UDim2.new(1, 0, 0, 30)
+tabBar.Position = UDim2.new(0, 0, 0, 0)
+tabBar.BackgroundTransparency = 1
+tabBar.Parent = mainFrame
+
+local mainTabButton = Instance.new("TextButton")
+mainTabButton.Name = "MainTab"
+mainTabButton.Size = UDim2.new(0.5, 0, 1, 0)
+mainTabButton.Position = UDim2.new(0, 0, 0, 0)
+mainTabButton.Text = "Main"
+mainTabButton.BackgroundColor3 = Color3.new(0.8, 0.8, 0.8)
+mainTabButton.Parent = tabBar
+
+local settingsTabButton = Instance.new("TextButton")
+settingsTabButton.Name = "SettingsTab"
+settingsTabButton.Size = UDim2.new(0.5, 0, 1, 0)
+settingsTabButton.Position = UDim2.new(0.5, 0, 0, 0)
+settingsTabButton.Text = "Settings"
+settingsTabButton.BackgroundColor3 = Color3.new(0.8, 0.8, 0.8)
+settingsTabButton.Parent = tabBar
+
+-- Content Frames
+local mainContent = Instance.new("Frame")
+mainContent.Name = "MainContent"
+mainContent.Size = UDim2.new(1, 0, 1, -30)
+mainContent.Position = UDim2.new(0, 0, 0, 30)
+mainContent.BackgroundTransparency = 1
+mainContent.Visible = true
+mainContent.Parent = mainFrame
+
+local settingsContent = Instance.new("Frame")
+settingsContent.Name = "SettingsContent"
+settingsContent.Size = UDim2.new(1, 0, 1, -30)
+settingsContent.Position = UDim2.new(0, 0, 0, 30)
+settingsContent.BackgroundTransparency = 1
+settingsContent.Visible = false
+settingsContent.Parent = mainFrame
+
+-- Tab Switching
+mainTabButton.MouseButton1Click:Connect(function()
+    mainContent.Visible = true
+    settingsContent.Visible = false
+end)
+
+settingsTabButton.MouseButton1Click:Connect(function()
+    mainContent.Visible = false
+    settingsContent.Visible = true
+end)
+
+-- Main Tab Content
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Name = "SpeedLabel"
+speedLabel.Size = UDim2.new(1, 0, 0, 30)
+speedLabel.Position = UDim2.new(0, 0, 0, 10)
+speedLabel.BackgroundTransparency = 1
+speedLabel.Text = "Change Speed"
+speedLabel.TextSize = 18
+speedLabel.Parent = mainContent
+
+local speedTextBox = Instance.new("TextBox")
+speedTextBox.Name = "SpeedTextBox"
+speedTextBox.Size = UDim2.new(0.8, 0, 0, 30)
+speedTextBox.Position = UDim2.new(0.1, 0, 0, 50)
+speedTextBox.BackgroundColor3 = Color3.new(0.9, 0.9, 0.9)
+speedTextBox.PlaceholderText = "Enter a number"
+speedTextBox.Text = ""
+speedTextBox.Parent = mainContent
+
+local submitButton = Instance.new("TextButton")
+submitButton.Name = "SubmitButton"
+submitButton.Size = UDim2.new(0.8, 0, 0, 30)
+submitButton.Position = UDim2.new(0.1, 0, 0, 90)
+submitButton.BackgroundColor3 = Color3.new(0.2, 0.8, 0.2)
+submitButton.Text = "Submit"
+submitButton.TextColor3 = Color3.new(1, 1, 1)
+submitButton.Parent = mainContent
+
+local errorLabel = Instance.new("TextLabel")
+errorLabel.Name = "ErrorLabel"
+errorLabel.Size = UDim2.new(1, 0, 0, 20)
+errorLabel.Position = UDim2.new(0, 0, 0, 130)
+errorLabel.BackgroundTransparency = 1
+errorLabel.Text = ""
+errorLabel.TextColor3 = Color3.new(1, 0, 0)
+errorLabel.TextSize = 14
+errorLabel.Parent = mainContent
+
+submitButton.MouseButton1Click:Connect(function()
+    local text = speedTextBox.Text
+    local num = tonumber(text)
+    if num then
+        local character = player.Character or player.CharacterAdded:Wait()
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.WalkSpeed = num
+        errorLabel.Text = ""
+    else
+        errorLabel.Text = "Error: Please enter a number"
+    end
+end)
+
+-- Settings Tab Content
+local colorLabel = Instance.new("TextLabel")
+colorLabel.Name = "ColorLabel"
+colorLabel.Size = UDim2.new(1, 0, 0, 30)
+colorLabel.Position = UDim2.new(0, 0, 0, 10)
+colorLabel.BackgroundTransparency = 1
+colorLabel.Text = "Change GUI Color"
+colorLabel.TextSize = 18
+colorLabel.Parent = settingsContent
+
+-- Color Buttons
+local colors = {
+    Purple = Color3.new(0.5, 0, 0.5),
+    Blue = Color3.new(0, 0, 1),
+    Orange = Color3.new(1, 0.5, 0),
+    Yellow = Color3.new(1, 1, 0),
+    White = Color3.new(1, 1, 1)
+}
+
+local yPos = 50
+for colorName, colorValue in pairs(colors) do
+    local colorButton = Instance.new("TextButton")
+    colorButton.Name = colorName .. "Button"
+    colorButton.Size = UDim2.new(0.8, 0, 0, 30)
+    colorButton.Position = UDim2.new(0.1, 0, 0, yPos)
+    colorButton.BackgroundColor3 = colorValue
+    colorButton.Text = colorName
+    colorButton.TextColor3 = Color3.new(0, 0, 0)
+    colorButton.Parent = settingsContent
+    
+    colorButton.MouseButton1Click:Connect(function()
+        mainFrame.BackgroundColor3 = colorValue
+    end)
+    
+    yPos = yPos + 40
+end
